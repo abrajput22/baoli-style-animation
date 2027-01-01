@@ -1,0 +1,11 @@
+
+.env
+.env.*
+!.env.example
+outputs/
+node_modules/
+.cast-profile-*/
+.runtime/
+*.mp4
+*.wav
+*.webm

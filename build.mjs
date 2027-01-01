@@ -1,0 +1,14 @@
+import fs from 'node:fs';
+import {spawnSync} from 'node:child_process';
+process.chdir(import.meta.dirname);
+const skill='.agents/skills/dig-shorts/', read=p=>fs.readFileSync(p,'utf8');
+const example=process.argv[2]==='--example';
+const shot=read(example?skill+'example-shot.txt':'shot.js');
+const engine=read(skill+'engine.txt');
+if(engine.split('@@SHOT@@').length!==2 || /<\/script/i.test(shot)) throw Error('Invalid template or shot');
+const html=engine.replace('@@SHOT@@',()=>shot);
+const check=spawnSync(process.execPath,['--input-type=module','--check'],{input:html.split('<script type="module">')[1].split('</script>')[0],encoding:'utf8'});
+if(check.status!==0)throw Error(check.stderr);
+const output=example?'example.html':'my-short.html';
+fs.writeFileSync(output,html);
+console.log(output,html.length);
