@@ -1,0 +1,98 @@
+const LINES = [
+  'If you find an old dry well in your *backyard,* you have a hole nobody wants.',
+  'But a few metres down, the ground stays almost the *same* *temperature* all year.',
+  'So you dig sideways and carve out a *hidden* *room.*',
+  'But loose earth can *collapse* without warning.',
+  'So you add *concrete* walls that hold the soil back.',
+  'But the next storm pours straight down the well and *floods* everything.',
+  'So you add a steel *hatch* that seals the top.',
+  'But with the lid closed, the air turns *bad.*',
+  'So you add a *vent* *pipe* with a fan that pulls fresh air down.',
+  "But it's still pitch *black* down there.",
+  'So you add *solar* *panels* that charge a battery and switch on the lights.',
+  'Then you dig deeper for a kitchen, a bedroom and a *water* *tank.*',
+  "Congratulations, you've built a *secret* *underground* *house.*",
+];
+const SECONDS = 50, A = -5, B = -8.5, RW = 3.7; // A, B = the two floors
+place('garden', {top: false});
+const home = burrow({rooms: {shaft: [-.7, A, 1.4, -A], deep: [-.7, B, 1.4, A - B], living: [.7, A, RW, 2.5], bed: [.7, B, RW, 2.5], kitchen: [-.7 - RW, A, RW, 2.5], tanks: [-.7 - RW, B, RW, 2.5]}});
+const F = home.front, stone = () => M.brick(1.5, '#8f5f4a');
+
+// the old well: a round stone ring, cut open like the ground, with a little roof
+const well = group(); box(1.4, -A, .75, stone(), 0, A / 2 - .02, -F + .375, well, .01); box(1.42, .16, .76, M.grass(2), 0, .03, -F + .37, well, .02);
+[-1, 1].forEach((s) => box(.16, -A - 2.5, 2.24, stone(), s * .72, (A + 2.5) / 2, .38, well, .01)); const plugs = [-1, 1].map((s) => box(.16, 2.5, 2.24, stone(), s * .72, A + 1.25, .38, well, .01));
+turned([[.95, 0], [.95, .72]], stone(), 0, .08, .35, well, {wall: .24, cut: Math.PI, cutMat: stone()}); for (let i = 0; i < 9; i++) { const a = Math.PI * (1 + i / 8), b = box(.36, .12, .3, M.rock(1, '#a9a196'), Math.cos(a) * .83, .84, .35 + Math.sin(a) * .83, well, .03); b.rotation.y = -a + Math.PI / 2; }
+[-1, 1].forEach((s) => box(.11, 2.1, .11, M.planks(1.2), s * .85, 1.15, .3, well)); [-1, 1].forEach((s) => { const r = box(2.3, .05, .8, M.planks(1), 0, 2.32, .3 + s * .33, well, .01); r.rotation.x = s * .6; }); cyl(.07, 1.7, M.wood(1), 0, 1.75, .3, well, 'x'); for (let i = 0; i < 5; i++) ring(.085, .02, M.matte('#c9a672'), -.12 + i * .05, 1.75, .3, well).rotation.y = Math.PI / 2;
+const LZ = -.62, up = ladder(-A + .9, 0, A, LZ, well, M.wood(1, '#b98f5c')), low = ladder(A - B + .3, 0, B, LZ, scene, M.wood(1, '#b98f5c'));
+
+// the garden above
+model('shrub_02', -5, .1, -3.6); model('shrub_02', 5.4, .1, -4, scene, {turn: 90}); model('tree_stump_01', -2.5, .06, -1.6, scene, {size: .7}); model('watering_can_metal_01', 2.1, .1, -.5, scene, {turn: 40, size: 1.2}); model('planter_box_02', 2.9, .1, -2.4);
+for (let i = 0; i < 11; i++) { box(.12, 1.2, .05, M.planks(1, '#a98f72'), -5.5 + i * 1.1, .65, -5.4); box(1.1, .1, .04, M.planks(1, '#a98f72'), -4.95 + i * 1.1, .45, -5.45); box(1.1, .1, .04, M.planks(1, '#a98f72'), -4.95 + i * 1.1, .95, -5.45); }
+
+// thermometer on the cut earth
+const thermo = group(1.6, -3.4, F + .06); box(.62, 1.75, .06, M.wood(1), 0, 0, 0, thermo); box(.5, 1.6, .03, M.ceramic(), 0, 0, .035, thermo); cyl(.045, 1.15, M.glass(), 0, .12, .09, thermo); ball(.1, M.paint('#d3261b'), 0, -.5, .09, thermo); const red = cyl(.03, 1, M.paint('#d3261b'), 0, 0, .09, thermo); for (let i = 0; i < 9; i++) box(i % 4 ? .08 : .14, .014, .01, M.plastic(), .13, -.36 + i * .12, .056, thermo, .002);
+
+// rooms
+home.living.line({wall: M.concrete(2.5, '#d2ccc0'), floor: M.parquet(2), left: false}); home.bed.line({wall: M.plaster(2.5, '#c9d3cf'), floor: M.parquet(2, '#9a6b45'), left: false}); home.kitchen.line({wall: M.tiles(1.2, '#dcd8cc'), floor: M.planks(2), right: false}); home.tanks.line({wall: M.concrete(2.5, '#aeb3b3'), floor: M.floor(2.5), right: false});
+const clods = Array.from({length: 34}, (_, i) => { const m = lump(.09 + (i * 7 % 5) * .04, M.soil(1, '#a87a55'), 0, 0, 0, scene, i); m.scale.set(1, .7 + (i % 3) * .15, .9); return m; });
+const lid = hatch(1.5, 0, .92, .35, scene), rain = Array.from({length: 130}, () => { const m = put(new THREE.CylinderGeometry(.008, .008, .5, 6), M.water('#cfe6f2', .6)); m.castShadow = false; return m; }), pours = [0, 1, 2, 3].map((k) => flow([[-.62 + k * .1, .82, .3 + k * .1], [-.55 + k * .085, .2, .5], [-.55 + k * .1, -1.4, .55 + k % 2 * .06], [-.5 + k * .075, -3, .55], [-.55 + k * .12, A + .1, .6]], 60, .06 + k % 2 * .015, M.water('#a9d3e2', .55), scene, 1));
+// vent
+const VX = 3.7, vent = group(); cyl(.13, 3.5, M.alu('#c3c8cb'), VX, -1.15, F - .02, vent); for (const y of [.35, -.6, -1.8]) ring(.14, .02, M.steel(), VX, y, F - .02, vent).rotation.x = Math.PI / 2; turned([[.3, 0], [.3, .06], [.05, .26], [0, .26]], M.paint('#c8402f'), VX, .72, F - .02, vent); const fan = group(VX, A + 2.05, F - .02, vent); cyl(.3, .1, M.iron(), 0, .02, 0, fan).visible = true; for (let i = 0; i < 4; i++) { const b = box(.26, .012, .1, M.steel(), Math.cos(i * 1.571) * .16, -.06, Math.sin(i * 1.571) * .16, fan); b.rotation.set(.35, -i * 1.571, 0); }
+const air = flow([[VX, 1.4, F], [VX, 0, F + .14], [VX, A + 2.2, F + .14], [VX - .5, A + 1.2, .9], [1.4, A + .9, .6]], 46, .045, new THREE.MeshBasicMaterial({color: '#9fe4ff'}), scene, 1.6), foul = steam(34, '#8f9a4a');
+// power
+const sunny = [0, 1, 2].map((i) => solar(-4.1 + i * 1.45, .08, .3, scene, 1.35, 1.05)), cable = pipe([[-1.3, .3, F - .3], [-1.05, .12, F + .03], [-1.05, -1.5, F + .03], [-1.0, A + 2.75, F + .03], [.9, A + 2.72, F + .03], [1.05, A + 2.2, F + .02], [1.05, A + .9, .9]], .035, M.rubber('#e0861a')), batt = group(1.1, A + .08, .75); box(.46, .8, .34, M.paint('#f0f1ef'), 0, .42, 0, batt); box(.36, .1, .02, M.light('#46e07a', 1.6), 0, .62, .175, batt); box(.48, .05, .36, M.plastic(), 0, .03, 0, batt); const pulse = flow([[-1.3, .3, F], [-1.05, .12, F + .08], [-1.05, -1.5, F + .08], [-1.0, A + 2.75, F + .08], [.9, A + 2.72, F + .08], [1.05, A + 2.2, F + .06], [1.05, A + .9, 1]], 14, .05, M.light('#ffe066', 3), scene, .1);
+
+// furniture: [room, second it pops up inside its sentence, object]
+const put3 = (n, x, y, z, o) => model(n, x, y + .08, z, scene, o), LX = home.living.x, KX = home.kitchen.x;
+const furn = {
+  living: [put3('sofa_02', LX + .35, A, -.75), put3('modern_coffee_table_01', LX + .3, A, .35), put3('potted_plant_01', LX + 1.45, A, -.8), put3('hanging_picture_frame_02', LX + .75, A + 1.4, -1.38), model('modern_ceiling_lamp_01', LX + .05, A + 2.42, .2, scene, {hang: true, size: .7})],
+  kitchen: [put3('electric_stove', KX - 1.3, A, -1), put3('painted_wooden_cabinet', KX - .2, A, -1), put3('round_wooden_table_02', KX - .5, A, .45), put3('painted_wooden_chair_01', KX - 1.25, A, .45, {turn: 90}), model('hanging_industrial_lamp', KX - .5, A + 2.42, .4, scene, {hang: true}), put3('korean_fire_extinguisher_01', KX + .75, A, -1)],
+  bed: [put3('GothicBed_01', LX + .5, B, -.35, {turn: 90}), put3('painted_wooden_nightstand', LX - .95, B, -1), put3('vintage_oil_lamp', LX - .95, B + .6, -1, {size: .7}), put3('hanging_picture_frame_01', LX + .3, B + 1.45, -1.38)],
+  tanks: [tank(.62, 1.7, KX - .85, B + .08, -.45, scene), tank(.62, 1.7, KX + .55, B + .08, -.45, scene), put3('metal_toolbox', KX + 1.2, B, .8)],
+};
+const hero = person('woodsman');
+
+const update = (t, s, e) => {
+  const at = (i, a) => lerp(s[i], e[i], a), L = (i, a, b) => ease(seg(t, at(i, a), at(i, b))), R = home;
+  // digging
+  R.shaft.dig(1); R.living.dig(L(2, .12, .86)); const d3 = [at(11, .02), at(11, .3), at(11, .5), at(11, .68)];
+  R.kitchen.dig(ease(seg(t, d3[0], d3[1]))); R.deep.dig(ease(seg(t, d3[0] + .2, d3[1] + .1))); R.bed.dig(ease(seg(t, d3[1], d3[2]))); R.tanks.dig(ease(seg(t, d3[2] - .1, d3[3])));
+  plugs[1].visible = t < at(2, .1); plugs[0].visible = t < d3[0]; R.living.build(L(4, .1, .7)); R.kitchen.build(seg(t, d3[1] - .15, d3[1] + .4)); R.bed.build(seg(t, d3[2] - .15, d3[2] + .4)); R.tanks.build(seg(t, d3[3] - .15, d3[3] + .4)); low.visible = t > d3[1]; R.tick(t);
+  // thermometer
+  arrive(thermo, t, at(1, .3), [2, 0, 1.5], .6); thermo.visible = t > at(1, .3) && t < s[2] + .1; thermo.scale.setScalar(1 - seg(t, s[2] - .35, s[2] + .1) * .999); red.scale.y = .55; red.position.y = -.17 + wob(t, .3) * .004;
+  // collapse
+  const cv0 = at(3, .28), fall = t > cv0 && t < s[4] + 1.4; clods.forEach((m, i) => { const a = cv0 + (i % 12) * .1, q = Math.max(0, t - a), y0 = A + 2.45, yf = A + .12 + (i % 3) * .1, y = Math.max(yf, y0 - 4.9 * q * q); m.visible = fall && t > a && t < s[4] + .75; let px = 1.1 + (i * 37 % 100) / 100 * 3, pz = -1 + (i * 53 % 100) / 100 * 2.2; const near = Math.hypot(px - 2, pz - .5); /* never on top of the man */ if (near < .8) { px = 2 + (px - 2 || .01) / (near || 1) * .8; pz = Math.min(1.25, .5 + (pz - .5) / (near || 1) * .8); if (Math.hypot(px - 2, pz - .5) < .78) px = 2 + Math.sign(px - 2 || 1) * .8; } m.position.set(px, y, pz); m.rotation.set(q * 3 * (y > yf), i, 0); m.scale.setScalar(Math.max(.01, 1 - ease(seg(t, s[4], s[4] + .72)))); });
+  if (t > cv0 && t < cv0 + 1.8) home.dusty.push([2.6, A + 1, .5, 5]), home.tick(t); shake = t > cv0 && t < cv0 + 1.3 ? .7 * (1 - seg(t, cv0, cv0 + 1.3)) : 0;
+  // storm
+  const storm = seg(t, s[5] - .1, s[5] + .4) * (1 - seg(t, e[6], s[7] + .5)), shut = at(6, .55), wet = seg(t, at(5, .25), at(5, .9)) * (1 - ease(seg(t, shut + .2, s[7] + .9)));
+  rain.forEach((m, i) => { m.visible = storm > i / 130; const q = (t * 1.9 + (i * 61 % 97) / 97) % 1; m.position.set(-5 + (i * 71 % 101) / 10.1, 6 - q * 5.6, -2.5 + (i * 37 % 41) / 10); });
+  pours.forEach((p, k) => p.at(t + k * .37, storm * seg(t, at(5, .1), at(5, .3)) * (1 - seg(t, shut - .1, shut + .1)), 1.1)); R.living.water(wet * .62, t); R.shaft.water(wet * .62, t);
+  // hatch
+  arrive(lid, t, at(6, .05), [0, 3, 0], .5); lid.open(1 - out(seg(t, shut - .35, shut)));
+  // bad air, vent
+  const bad = seg(t, at(7, .25), at(7, .8)) * (1 - seg(t, at(8, .5), e[8] + .3)); foul.at(t, [LX - .5, A + .5, .5], bad * .8, {up: 1.1, spread: 3.2, size: 1.3, speed: .22});
+  arrive(vent, t, at(8, .08), [0, 6, 0], .7); fan.rotation.y = t * 14 * seg(t, at(8, .3), at(8, .6)); air.at(t, seg(t, at(8, .4), at(8, .7)) * (1 - seg(t, s[9] - .3, s[9])), .55);
+  // night and light
+  const on = seg(t, at(10, .78), at(10, .86)), night = ease(seg(t, s[9] - .1, at(9, .5))) * (1 - .75 * ease(seg(t, at(10, .02), at(10, .15)))) * (1 - on); dark(night);
+  sunny.forEach((o, i) => arrive(o, t, at(10, .06) + i * .14, [0, 3, 0], .5)); arrive(cable, t, at(10, .3), [0, 0, .6], .4); arrive(batt, t, at(10, .38), [0, 1.6, 1], .5); pulse.at(t, seg(t, at(10, .42), at(10, .55)) * (1 - seg(t, s[11] - .2, s[11])), .5);
+  R.living.lamp(on * .9 + .25 * seg(t, s[2], e[2]) * (1 - seg(t, s[9], at(9, .4)))); R.kitchen.lamp(.8 * seg(t, d3[1], d3[1] + .5)); R.bed.lamp(.6 * seg(t, d3[2], d3[2] + .5), '#ffc27a'); R.tanks.lamp(.7 * seg(t, d3[3], d3[3] + .5), '#cfe8ff');
+  // furniture
+  furn.living.forEach((o, i) => pop(o, t, at(10, .84) + i * .12)); furn.kitchen.forEach((o, i) => pop(o, t, d3[1] + .15 + i * .09)); furn.bed.forEach((o, i) => pop(o, t, d3[2] + .15 + i * .1)); furn.tanks.forEach((o, i) => pop(o, t, d3[3] + .15 + i * .1));
+  [0, 1].forEach((i) => furn.tanks[i].level(.15 + .7 * ease(seg(t, d3[3] + .4, d3[3] + 1.8))));
+  // the person
+  const Z = LZ + .4;
+  const fl = Math.max(0, .08 - .1 * (1 - ease(L(4, .1, .75)))); // the new floor comes up under his feet
+  hero.act(t, [{at: 0, x: 2.4, y: .1, z: .7, do: 'idle', face: -50}, {at: .1, x: 1.4, do: 'point', to: [0, .4, .45], face: -90}, 
+    /* the camera is down in the well now and he is out of the picture: put him on the ladder. He never walks through the wall of the well */
+    {at: s[1] - .45, x: 0, y: -.9, z: Z, dur: .02, do: 'hold', face: 180}, {at: s[1] - .4, y: A, dur: Math.max(.8, at(1, .8) - s[1] + .4), do: 'look', face: 50},
+    {at: s[2], x: .02, z: .45, do: 'dig', face: 90}, {at: at(2, .87), x: 2, y: A + fl, z: .5, do: 'look', face: 20}, {at: cv0 + .1, y: A + fl, do: 'crouch', face: 0}, {at: s[4] + .75, y: A + fl, do: 'work', face: 150}, {at: at(4, .75), y: A + fl, do: 'look', face: 10},
+    {at: at(5, .2), x: 0, y: A, z: Z, do: 'idle', face: 180, dur: 1.05}, {at: at(5, .2) + 1.35, y: -1.65, dur: Math.max(.8, shut - at(5, .2) - 1.45), do: 'hold', face: 180}, {at: s[7] - .1, y: A, dur: 1.5}, {at: s[7] + 1.45, x: 1.7, y: A + .08, z: .6, do: 'crouch', face: 0},
+    {at: at(8, .6), do: 'look', face: 60}, {at: at(9, .3), do: 'look', face: -20}, {at: at(10, .8), x: 1.75, z: .8, do: 'cheer', face: 0}, {at: s[12] - .2, x: LX + .35, z: -.42, do: 'sit', face: 0, dur: .9}]);
+  cam(t, [{at: 0, x: .7, y: 1.05, dist: 12.5, yaw: 16, pitch: 9}, {at: .6, x: .3, y: .7, dist: 13.5, yaw: 8, pitch: 14, dur: 2.6}, {at: at(0, .66), x: .45, y: -3.1, dist: 11, yaw: 7, pitch: 5, dur: 1.7}, {at: at(1, .4), x: .8, y: -3.6, dist: 11, yaw: 6, pitch: 4, dur: 1.6},
+    {at: s[2] - .1, x: 1.6, y: A + 1.2, dist: 13.5, yaw: -12, pitch: 7, dur: 1.4}, {at: s[3] - .1, x: 2.3, y: A + 1.2, dist: 11.5, yaw: 8, pitch: 4, dur: .9}, {at: s[4], x: 2, y: A + 1.25, dist: 14, yaw: -8, pitch: 7, dur: 1.4},
+    {at: s[5] - .3, x: .8, y: -1.9, dist: 21, yaw: 8, pitch: 7, dur: 1}, {at: at(5, .55), x: 1.5, y: A + 1.4, dist: 14.5, yaw: 6, pitch: 5, dur: 1.2}, {at: s[6] - .2, x: 0, y: .5, dist: 11, yaw: 14, pitch: 17, dur: 1.1}, {at: s[7], x: 1.8, y: A + 1.3, dist: 12.5, yaw: -8, pitch: 5, dur: 1.3},
+    {at: s[8], x: 2.3, y: -2, dist: 19, yaw: 10, pitch: 7, dur: 1}, {at: at(8, .6), x: 2.5, y: A + 1.5, dist: 13, yaw: 6, pitch: 4, dur: 1.2}, {at: s[9], x: 2, y: A + 1.2, dist: 11, yaw: -6, pitch: 4, dur: 1.2},
+    {at: s[10] - .2, x: -2, y: .3, dist: 17, yaw: 16, pitch: 14, dur: 1}, {at: at(10, .42), x: .9, y: -2.6, dist: 22, yaw: 4, pitch: 6, dur: 1}, {at: at(10, .7), x: 2.3, y: A + 1.3, dist: 14, yaw: -6, pitch: 5, dur: 1},
+    {at: s[11] - .1, x: -.6, y: A + .4, dist: 26, yaw: 6, pitch: 5, dur: 1.2}, {at: d3[1] + .4, x: .1, y: -5.9, dist: 31, yaw: -6, pitch: 5, dur: 1.5}, {at: s[12] - .2, x: 0, y: -3.6, dist: 36, yaw: 8, pitch: 7, dur: 2}]);
+};
+const SOUNDS = (s, e) => { const a = (i, k) => lerp(s[i], e[i], k); return [[a(2, .2), 'thud', .3], [a(2, .45), 'thud', .3], [a(3, .28), 'thud', .8], [a(3, .45), 'thud', .6], [a(4, .7), 'click', .4], [a(6, .55), 'thud', .8], [a(8, .3), 'click', .4], [a(10, .82), 'ding', .4], [a(11, .3), 'thud', .3], [a(11, .5), 'thud', .3], [a(11, .68), 'thud', .3]]; };
