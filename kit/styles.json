@@ -1,0 +1,37 @@
+{
+  "indianMan": [
+    "woodsman",
+    0.97,
+    "12686b",
+    "eaddb6",
+    "d19b3b"
+  ],
+  "indianStocky": [
+    "builder",
+    0.958,
+    "aa4723",
+    "3a2940",
+    "efc468"
+  ],
+  "indianBoy": [
+    "builder",
+    0.735,
+    "e19a23",
+    "194064",
+    "933223"
+  ],
+  "indianGirl": [
+    "explorer",
+    0.713,
+    "b52462",
+    "24557c",
+    "ffbd43"
+  ],
+  "indianWoman": [
+    "explorer",
+    0.951,
+    "24428c",
+    "952541",
+    "ecaa41"
+  ]
+}
